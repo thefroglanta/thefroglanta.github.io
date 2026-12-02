@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261009-photo-crop" />
+    <link rel="stylesheet" href="styles.css?v=20261202-validation-color" />
   </head>
   <body>
     <header class="site-header">
@@ -315,22 +315,16 @@
             Date
             <input type="date" name="date" required />
           </label>
-          <label>
-            Booking time (24-hour)
-            <select name="time" required>
-              <option value="" disabled selected>Select time</option>
-              <option value="17:00">17:00</option>
-              <option value="17:30">17:30</option>
-              <option value="18:00">18:00</option>
-              <option value="18:30">18:30</option>
-              <option value="19:00">19:00</option>
-              <option value="19:30">19:30</option>
-              <option value="20:00">20:00</option>
-              <option value="20:30">20:30</option>
-              <option value="21:00">21:00</option>
-              <option value="21:30">21:30</option>
-            </select>
-          </label>
+          <div class="time-field">
+            <label for="booking-time">Booking time</label>
+            <input id="booking-time" type="text" name="time" placeholder="17:00–21:30" maxlength="5" autocomplete="off" aria-describedby="booking-time-error" required />
+            <button type="button" class="time-toggle" aria-label="Choose booking time" aria-controls="time-panel" aria-expanded="false" title="Choose booking time"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></button>
+            <div id="time-panel" hidden>
+              <select size="5" aria-label="Hour"></select>
+              <select size="5" aria-label="Minute"></select>
+            </div>
+            <span id="booking-time-error" class="field-hint" aria-live="polite"></span>
+          </div>
           <label>
             Guests
             <input type="number" name="guests" min="1" max="10" placeholder="1-10 guests" required />
@@ -351,6 +345,6 @@
       <span>Saladan, Koh Lanta, Krabi, Thailand</span>
     </footer>
 
-    <script src="script.js?v=20261202-booking-time"></script>
+    <script src="script.js?v=20261202-validation-color"></script>
   </body>
 </html>

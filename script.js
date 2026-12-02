@@ -56,6 +56,70 @@ if (foodGallery && foodSlides.length > 1 && !prefersReducedMotion) {
 
 if (bookingForm && bookingNote) {
   const submitButton = bookingForm.querySelector('button[type="submit"]');
+  const timeInput = bookingForm.elements.namedItem("time");
+  const timeError = document.querySelector("#booking-time-error");
+  const panel = bookingForm.querySelector("#time-panel");
+  const toggle = bookingForm.querySelector(".time-toggle");
+  const [hours, minutes] = panel.querySelectorAll("select");
+  for (let hour = 17; hour <= 21; hour++) hours.add(new Option(String(hour), String(hour)));
+  const refreshMinutes = () => {
+    minutes.replaceChildren();
+    const last = hours.value === "21" ? 30 : 59;
+    for (let minute = 0; minute <= last; minute++) {
+      const value = String(minute).padStart(2, "0");
+      minutes.add(new Option(value, value));
+    }
+    minutes.selectedIndex = -1;
+  };
+  const showPanel = (open) => {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      const [hour, minute] = timeInput.value.split(":");
+      hours.value = /^(17|18|19|20|21)$/.test(hour) ? hour : "17";
+      refreshMinutes();
+      minutes.value = minute || "";
+      hours.focus();
+    }
+  };
+  toggle.addEventListener("click", () => showPanel(panel.hidden));
+  hours.addEventListener("change", refreshMinutes);
+  const commitMinute = () => {
+    if (!minutes.value) return;
+    timeInput.value = hours.value + ":" + minutes.value;
+    validateTime();
+    showPanel(false);
+    timeInput.focus();
+  };
+  minutes.addEventListener("click", commitMinute);
+  minutes.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      commitMinute();
+    }
+  });
+  const field = timeInput.closest(".time-field");
+  field.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !panel.hidden) { showPanel(false); toggle.focus(); }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!panel.hidden && !field.contains(event.target)) showPanel(false);
+  });
+  field.addEventListener("focusout", event => {
+    if (!field.contains(event.relatedTarget)) showPanel(false);
+  });
+  const validateTime = () => {
+    timeInput.value = timeInput.value.replace(".", ":");
+    timeInput.setCustomValidity("");
+    const valid = /^(?:(?:17|18|19|20):[0-5][0-9]|21:(?:[0-2][0-9]|30))$/.test(timeInput.value);
+    const message = valid ? "" : "Please enter a booking time between 17:00 and 21:30.";
+    timeInput.setCustomValidity(message);
+    timeInput.setAttribute("aria-invalid", String(!valid));
+    timeError.textContent = message;
+  };
+  timeInput.addEventListener("input", validateTime);
+  timeInput.addEventListener("change", validateTime);
+  timeInput.addEventListener("invalid", validateTime);
   const emailInput = bookingForm.elements.namedItem("email");
   const emailError = document.querySelector("#booking-email-error");
   const validateEmail = () => {
@@ -79,6 +143,17 @@ if (bookingForm && bookingNote) {
   emailInput.addEventListener("invalid", validateEmail);
   let startedAt = Date.now();
   let sending = false;
+  const warnIncomplete = () => {
+    bookingNote.classList.add("is-error");
+    bookingNote.textContent = "Please complete all required fields with valid details.";
+  };
+  bookingForm.addEventListener("invalid", warnIncomplete, true);
+  bookingForm.addEventListener("input", () => {
+    if (bookingNote.classList.contains("is-error")) {
+      bookingNote.classList.remove("is-error");
+      bookingNote.textContent = "";
+    }
+  });
   let nextSubmissionAt = 0;
 
   bookingForm.addEventListener("submit", async (event) => {
@@ -107,7 +182,7 @@ if (bookingForm && bookingNote) {
     }
     const guests = Number(rawFormData.get("guests"));
     const time = String(rawFormData.get("time") || "");
-    if (!/^(?:17|18|19|20|21):(?:00|30)$/.test(time)) {
+    if (!/^(?:(?:17|18|19|20):[0-5][0-9]|21:(?:[0-2][0-9]|30))$/.test(time)) {
       bookingNote.textContent = "Please select a booking time between 17:00 and 21:30.";
       return;
     }
@@ -130,7 +205,7 @@ if (bookingForm && bookingNote) {
     formData.set("guests", String(guests));
     formData.set("message", cleanInput(rawFormData.get("message"), 500));
     if (["name", "email", "date", "message"].some((key) => !formData.get(key))) {
-      bookingNote.textContent = "Please complete all required fields with valid details.";
+      warnIncomplete();
       return;
     }
     formData.set("website", "");
@@ -142,6 +217,7 @@ if (bookingForm && bookingNote) {
     }
 
     bookingNote.textContent = "Sending your booking request...";
+    bookingNote.classList.remove("is-error");
     sending = true;
     submitButton.disabled = true;
     bookingForm.setAttribute("aria-busy", "true");
@@ -157,7 +233,9 @@ if (bookingForm && bookingNote) {
       // An opaque response does not confirm acceptance by Apps Script.
       nextSubmissionAt = Date.now() + 60000;
       startedAt = Date.now();
-      bookingNote.textContent = "Request sent for processing; delivery is not yet confirmed. Please wait for the restaurant to confirm, or call 084 443 2138.";
+      const replyNotice = "We’ll reply to the email address you provided.";
+      bookingNote.textContent = "Request sent for processing; delivery is not yet confirmed. " + replyNotice + " For assistance, call 084 443 2138.";
+      window.alert(replyNotice);
     } catch (error) {
       bookingNote.textContent = "Sorry, the message could not be sent. Please call 084 443 2138.";
     } finally {
