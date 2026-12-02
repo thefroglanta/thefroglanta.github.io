@@ -106,6 +106,11 @@ if (bookingForm && bookingNote) {
       return;
     }
     const guests = Number(rawFormData.get("guests"));
+    const time = String(rawFormData.get("time") || "");
+    if (!/^(?:17|18|19|20|21):(?:00|30)$/.test(time)) {
+      bookingNote.textContent = "Please select a booking time between 17:00 and 21:30.";
+      return;
+    }
 
     if (!Number.isInteger(guests) || guests < 1 || guests > 10) {
       bookingNote.textContent = "Please enter a guest number from 1 to 10.";
@@ -121,6 +126,7 @@ if (bookingForm && bookingNote) {
     // Keep contact populated for the existing Apps Script deployment.
     formData.set("contact", phone ? `${email} | ${phone}` : email);
     formData.set("date", cleanInput(rawFormData.get("date"), 10));
+    formData.set("time", time);
     formData.set("guests", String(guests));
     formData.set("message", cleanInput(rawFormData.get("message"), 500));
     if (["name", "email", "date", "message"].some((key) => !formData.get(key))) {

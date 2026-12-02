@@ -316,13 +316,29 @@
             <input type="date" name="date" required />
           </label>
           <label>
+            Booking time (24-hour)
+            <select name="time" required>
+              <option value="" disabled selected>Select time</option>
+              <option value="17:00">17:00</option>
+              <option value="17:30">17:30</option>
+              <option value="18:00">18:00</option>
+              <option value="18:30">18:30</option>
+              <option value="19:00">19:00</option>
+              <option value="19:30">19:30</option>
+              <option value="20:00">20:00</option>
+              <option value="20:30">20:30</option>
+              <option value="21:00">21:00</option>
+              <option value="21:30">21:30</option>
+            </select>
+          </label>
+          <label>
             Guests
             <input type="number" name="guests" min="1" max="10" placeholder="1-10 guests" required />
             <span class="field-hint">For more than 10 guests, please add details in the note.</span>
           </label>
           <label>
             Message
-            <textarea name="message" rows="3" placeholder="Arrival time, wine, allergies, kids seats" maxlength="500" required></textarea>
+            <textarea name="message" rows="3" placeholder="Wine, allergies, kids seats" maxlength="500" required></textarea>
           </label>
           <button class="primary-button" type="submit">Send booking request</button>
           <p class="form-note" data-booking-note role="status" aria-live="polite">Add your booking details and we will notify the restaurant.</p>
@@ -335,6 +351,6 @@
       <span>Saladan, Koh Lanta, Krabi, Thailand</span>
     </footer>
 
-    <script src="script.js?v=20261019-booking-email"></script>
+    <script src="script.js?v=20261202-booking-time"></script>
   </body>
 </html>
